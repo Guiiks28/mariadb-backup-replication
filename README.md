@@ -102,13 +102,15 @@ La capture de cette séquence montre :
 
 ![Suppression de la base et restauration depuis le dump](screenshots/07-restauration-apres-inciden.png)
 
-**Réserve sur le comptage :** une inspection ultérieure du fichier SQL a identifié des identifiants allant de 1 à 98 dans les insertions du dump. Cette observation ne concorde pas exactement avec les 100 lignes affichées dans la capture de restauration. Le dépôt conserve donc les deux constats et ne présente pas le nombre de lignes du dump comme une mesure définitivement réconciliée.
+**Réserve sur le comptage :** une inspection ultérieure du fichier SQL a identifié des identifiants allant de 1 à 98 dans les insertions du dump. Cette observation ne concorde pas exactement avec les 100 lignes affichées après restauration du dump seul. L'écart reste à expliquer ; les deux constats sont conservés sans supposer une cause qui n'a pas été vérifiée.
 
 Cette manipulation illustre le principe : une sauvegarde ponctuelle ne contient pas les écritures intervenues après son point de création.
 
 ### 6. Étude de la restauration à un instant donné (PITR)
 
 Le principe du PITR consiste à restaurer le dump initial, puis à rejouer les événements du journal binaire jusqu'à un point situé juste avant l'opération destructive.
+
+Le générateur continuait à insérer des commandes pendant les relevés. Le compteur affichait 182 avant la suppression, tandis que l'analyse du journal binaire retrouve des insertions jusqu'à l'identifiant 185 avant l'événement `DROP`. Ces valeurs proviennent de relevés effectués à des instants différents : les trois commandes d'écart sont cohérentes avec l'activité continue du générateur et ne constituent pas, à elles seules, une anomalie de restauration.
 
 Les éléments identifiés pendant l'analyse sont :
 
