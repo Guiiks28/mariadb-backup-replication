@@ -1,0 +1,4 @@
+[mysqld]
+server_id       = 2
+# À adapter selon le rôle du serveur et les règles de sécurité réseau.
+bind-address    = 0.0.0.0
