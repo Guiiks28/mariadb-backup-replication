@@ -1,0 +1,12 @@
+# Donnees et sauvegardes de bases
+*.sql
+*.sql.gz
+*.dump
+*.bak
+
+# Secrets et configurations locales
+*.cnf
+!.example
+.env
+*.pem
+*.key
