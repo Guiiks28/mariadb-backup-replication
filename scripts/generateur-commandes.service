@@ -1,0 +1,10 @@
+[Unit]
+Description=Generateur de commandes de l atelier
+After=mariadb.service
+
+[Service]
+ExecStart=/usr/local/bin/generateur-commandes.sh
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
