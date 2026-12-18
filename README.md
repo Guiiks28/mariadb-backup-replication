@@ -56,9 +56,9 @@ Création de la base `boutique`, de la table `commandes` et d'un compte applicat
 
 ![Création de la base et de la table](screenshots/03-creation-base-boutique.png)
 
-![Script du générateur de commandes](screenshots/04-script-generateur-commandes.png)
+![Script du générateur de commandes](screenshots/03-1-Script%20generateur-commandes.sh.png)
 
-![Activation du service et contrôle du nombre de commandes](screenshots/05-generation-commandes.png)
+![Activation du service et contrôle du nombre de commandes](screenshots/04-generation-commandes.png)
 
 Les fichiers d'exemple du script et de son unité systemd sont disponibles dans [`scripts/`](scripts/). Ils sont fournis pour un environnement de laboratoire et supposent une authentification MariaDB locale adaptée.
 
@@ -66,7 +66,7 @@ Les fichiers d'exemple du script et de son unité systemd sont disponibles dans 
 
 Le journal binaire est activé sur le maître afin de conserver les événements nécessaires à la réplication et à une éventuelle restauration PITR. Le maître utilise `server_id = 1` et le format `ROW`.
 
-![Activation et vérification du journal binaire](screenshots/06-activation-binlog.png)
+![Activation et vérification du journal binaire](screenshots/05-activation-binlog.png)
 
 Les exemples de configuration sont disponibles dans [`configuration/`](configuration/). Ils doivent être adaptés à l'environnement et aux règles réseau avant utilisation.
 
@@ -88,7 +88,7 @@ La position relevée dans le dump est :
 
 Une sauvegarde distincte de la base système `mysql` a également été préparée pour conserver séparément les éléments liés aux comptes et privilèges.
 
-![Sauvegarde à chaud et position du journal](screenshots/07-sauvegarde-a-chaud.png)
+![Sauvegarde à chaud et position du journal](screenshots/06-sauvegarde-a-chaud.png)
 
 ### 5. Simulation d'une perte de données et restauration du dump
 
@@ -100,7 +100,7 @@ La capture de cette séquence montre :
 - **100 commandes** après restauration du dump ;
 - soit un écart de **82 commandes** dans les résultats affichés.
 
-![Suppression de la base et restauration depuis le dump](screenshots/08-restauration-apres-incident.png)
+![Suppression de la base et restauration depuis le dump](screenshots/07-restauration-apres-inciden.png)
 
 **Réserve sur le comptage :** une inspection ultérieure du fichier SQL a identifié des identifiants allant de 1 à 98 dans les insertions du dump. Cette observation ne concorde pas exactement avec les 100 lignes affichées dans la capture de restauration. Le dépôt conserve donc les deux constats et ne présente pas le nombre de lignes du dump comme une mesure définitivement réconciliée.
 
@@ -139,13 +139,13 @@ Le journal a ensuite été analysé plus finement. Une copie de sécurité du du
 
 **Résultat : PITR étudié, mais restauration non validée de bout en bout.** Le fichier de rejeu préparé et l'analyse des positions démontrent la démarche de sélection des événements ; ils ne prouvent pas à eux seuls qu'une restauration complète et cohérente a été obtenue. Le contrôle GTID et la validation finale du contenu restauré restent à effectuer dans un environnement isolé.
 
-![Tentative de rejeu du journal binaire et erreur observée](screenshots/09-tentative-restauration-pitr.png)
+![Tentative de rejeu du journal binaire et erreur observée](screenshots/08-restauration-pitr.png)
 
 ### 7. Configuration de la réplication maître-réplica
 
 Le réplica utilise un identifiant distinct (`server_id = 2`). Il est initialisé à partir d'une sauvegarde du maître, puis configuré pour lire le journal binaire du serveur principal.
 
-![Configuration du serveur réplica](screenshots/10-configuration-replication.png)
+![Configuration du serveur réplica](screenshots/09-configuration-replication.png)
 
 La connexion est démarrée et son état contrôlé avec `SHOW SLAVE STATUS\G`.
 
@@ -156,17 +156,17 @@ Les indicateurs relevés pendant les contrôles sont :
 - `Seconds_Behind_Master: 0` ;
 - `Last_IO_Error` et `Last_SQL_Error` vides.
 
-![Démarrage et état de la réplication](screenshots/11-demarrage-replication.png)
+![Démarrage et état de la réplication](screenshots/10-changemaster%20etsynchronisation-replica.png)
 
 Le contrôle complémentaire réalisé en fin de séance a également montré les deux threads actifs, aucune erreur et des compteurs identiques lorsque les deux bases ont été comparées dans des conditions rapprochées. Les captures antérieures prises pendant la génération continue montrent des écarts temporaires, ce qui est attendu lorsque les requêtes de comptage ne sont pas strictement simultanées.
 
-![Comparaison des compteurs maître et réplica pendant la génération](screenshots/12-comparaison-compteurs.png)
+![Comparaison des compteurs maître et réplica pendant la génération](screenshots/11-demonstrationdelasyncro.png)
 
 ### 8. Propagation d'une opération destructive
 
 Une suppression de table est exécutée sur le maître. La capture montre que la table n'est ensuite plus présente sur le réplica : l'opération a été propagée par la réplication.
 
-![Propagation de la suppression](screenshots/13-propagation-suppression.png)
+![Propagation de la suppression](screenshots/12-propagation-suppression.png)
 
 Cette démonstration rappelle qu'une réplication n'est pas une sauvegarde indépendante : elle peut également reproduire une suppression ou une corruption logique.
 
@@ -174,7 +174,7 @@ Cette démonstration rappelle qu'une réplication n'est pas une sauvegarde indé
 
 Une restauration depuis le dump est ensuite effectuée sur le maître et la table réapparaît sur le réplica. Dans cette capture historique, les compteurs relevés sont de 166 sur le maître et 167 sur le réplica. Les contrôles complémentaires réalisés ensuite ont montré des compteurs identiques lorsque les deux relevés étaient comparables.
 
-![Restauration finale et état observé des deux serveurs](screenshots/14-restauration-finale.png)
+![Restauration finale et état observé des deux serveurs](screenshots/12-restauration-finale.png)
 
 ## Bilan technique
 
